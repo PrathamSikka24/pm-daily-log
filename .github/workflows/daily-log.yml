@@ -1,0 +1,66 @@
+name: Daily Log Issue
+on:
+  schedule:
+    - cron: '30 0 * * *'  # 6:00 AM IST (UTC+5:30)
+  workflow_dispatch:       # lets you trigger manually too
+
+jobs:
+  create-daily-log:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create daily log issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const now = new Date(new Date().toLocaleString("en-US", {timeZone: "Asia/Kolkata"}));
+            const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+            const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const dateStr = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+
+            // Calculate week number (started March 15 2026)
+            const start = new Date('2026-03-15');
+            const weekNum = Math.ceil((now - start) / (7 * 24 * 60 * 60 * 1000)) + 1;
+
+            const body = `## ${dateStr} — Week ${weekNum} of 10
+
+---
+
+### Habits completed today
+- [ ] Deep work block (6–7 AM)
+- [ ] No phone first 30 min
+- [ ] Morning walk
+- [ ] Read 1 PM article
+- [ ] 1 interview question (written)
+- [ ] Evening deep work block
+- [ ] LinkedIn post drafted
+- [ ] Daily log written
+
+---
+
+### Applications sent today
+| Company | Role | Stage | Notes |
+|---------|------|-------|-------|
+|         |      |       |       |
+
+---
+
+### What I learned today
+
+
+### One PM insight from Keploy work
+
+
+### Energy level (1–10):
+
+### Tomorrow's #1 priority:
+
+---
+*Close this issue when done. Every closed issue = green square on your profile.*`;
+
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Daily Log — ${dateStr}`,
+              body: body,
+              labels: ['daily-log']
+            });

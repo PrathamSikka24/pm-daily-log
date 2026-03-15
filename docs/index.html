@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pratham's PM Daily Tracker</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #f0efe8;
+    --text: #1a1a1a;
+    --text2: #5f5e5a;
+    --text3: #9c9a92;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --purple: #534ab7;
+    --purple-bg: #eeedfe;
+    --purple-txt: #3c3489;
+    --teal: #1d9e75;
+    --teal-bg: #e1f5ee;
+    --teal-txt: #085041;
+    --amber-bg: #faeeda;
+    --amber-txt: #633806;
+    --coral-bg: #faece7;
+    --coral-txt: #712b13;
+    --pink-bg: #fbeaf0;
+    --pink-txt: #72243e;
+    --success: #1d9e75;
+    --success-bg: #e1f5ee;
+    --r: 8px;
+    --r-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252523;
+      --bg3: #2c2c2a;
+      --text: #e8e6de;
+      --text2: #9c9a92;
+      --text3: #5f5e5a;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --purple-bg: #26215c;
+      --purple-txt: #afa9ec;
+      --teal-bg: #04342c;
+      --teal-txt: #9fe1cb;
+      --amber-bg: #412402;
+      --amber-txt: #fac775;
+      --coral-bg: #4a1b0c;
+      --coral-txt: #f0997b;
+      --pink-bg: #4b1528;
+      --pink-txt: #ed93b1;
+      --success-bg: #04342c;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+  .container { max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* Header */
+  .header { margin-bottom: 20px; }
+  .header h1 { font-size: 20px; font-weight: 600; color: var(--text); }
+  .header p { font-size: 13px; color: var(--text3); margin-top: 2px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab { padding: 6px 14px; border: 0.5px solid var(--border2); border-radius: 20px; font-size: 13px; cursor: pointer; background: var(--bg); color: var(--text2); transition: all .15s; }
+  .tab.on { background: var(--bg2); color: var(--text); font-weight: 500; border-color: var(--border2); }
+  .sec { display: none; }
+  .sec.on { display: block; }
+
+  /* Stats row */
+  .stats { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .stat-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--r); padding: 10px 14px; flex: 1; min-width: 70px; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 600; color: var(--text); }
+  .stat-lbl { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  /* Progress */
+  .prog-wrap { margin-bottom: 18px; }
+  .prog-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+  .prog-track { height: 7px; background: var(--bg2); border-radius: 4px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 4px; background: var(--teal); transition: width .4s; }
+
+  /* Section labels */
+  .section-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; margin: 16px 0 8px; }
+
+  /* Habit rows */
+  .habit { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0.5px solid var(--border); border-radius: var(--r); margin-bottom: 6px; cursor: pointer; background: var(--bg); transition: all .15s; user-select: none; }
+  .habit:hover { background: var(--bg2); }
+  .habit.done { background: var(--success-bg); border-color: rgba(29,158,117,0.3); }
+  .cb { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--border2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--bg); transition: all .15s; }
+  .habit.done .cb { background: var(--success); border-color: var(--success); }
+  .habit-info { flex: 1; }
+  .habit-name { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .habit.done .habit-name { color: var(--teal); }
+  .habit-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .habit-streak { font-size: 11px; color: var(--text3); flex-shrink: 0; min-width: 36px; text-align: right; }
+  .habit.done .habit-streak { color: var(--teal); }
+
+  /* Week grid */
+  .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 4px; }
+  .day-cell { aspect-ratio: 1; border-radius: 5px; background: var(--bg2); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 2px; }
+  .day-cell.filled { background: var(--teal-bg); }
+  .day-cell.today { border: 2px solid var(--teal); }
+  .day-dn { font-size: 9px; color: var(--text3); }
+  .day-pct { font-size: 11px; font-weight: 600; color: var(--teal-txt); }
+
+  /* Reading list */
+  .pill { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 20px; margin-left: 6px; vertical-align: middle; }
+
+  /* Buttons */
+  .btn-reset { font-size: 12px; padding: 6px 14px; border: 0.5px solid var(--border2); border-radius: var(--r); cursor: pointer; background: transparent; color: var(--text3); margin-top: 12px; transition: all .15s; }
+  .btn-reset:hover { color: var(--text); border-color: var(--border2); }
+  .saved { font-size: 11px; color: var(--teal); opacity: 0; transition: opacity .3s; margin-left: 8px; display: inline-block; }
+
+  /* GitHub instructions */
+  .info-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--r-lg); padding: 16px; margin-bottom: 14px; }
+  .info-card h3 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .info-card p, .info-card li { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .info-card ul, .info-card ol { padding-left: 18px; margin-top: 6px; }
+  .info-card li { margin-bottom: 4px; }
+  code { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 12px; font-family: monospace; color: var(--text); }
+  .code-block { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--r); padding: 12px 14px; font-size: 12px; font-family: monospace; color: var(--text2); line-height: 1.7; margin: 8px 0; white-space: pre-wrap; word-break: break-all; }
+  .step-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--purple-bg); color: var(--purple-txt); font-size: 11px; font-weight: 600; margin-right: 6px; flex-shrink: 0; }
+  .step { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; font-size: 13px; color: var(--text2); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>PM Daily Tracker</h1>
+    <p id="today-label">Loading...</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="showTab('today')">Today</button>
+    <button class="tab" onclick="showTab('week')">This week</button>
+    <button class="tab" onclick="showTab('reading')">Reading list</button>
+    <button class="tab" onclick="showTab('setup')">GitHub setup</button>
+  </div>
+
+  <!-- TODAY -->
+  <div id="sec-today" class="sec on">
+    <div class="stats">
+      <div class="stat-card"><div class="stat-num" id="streak-num">0</div><div class="stat-lbl">day streak</div></div>
+      <div class="stat-card"><div class="stat-num" id="done-num">0</div><div class="stat-lbl">done today</div></div>
+      <div class="stat-card"><div class="stat-num" id="total-num">0</div><div class="stat-lbl">total habits</div></div>
+      <div class="stat-card"><div class="stat-num" id="week-num">0</div><div class="stat-lbl">this week</div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-head"><span>Today's progress</span><span id="pct-lbl">0%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="section-label">Morning block — 6:00–7:00 AM</div>
+    <div id="s-morning"></div>
+    <div class="section-label">During the day</div>
+    <div id="s-day"></div>
+    <div class="section-label">Evening block — 9:00–10:00 PM</div>
+    <div id="s-evening"></div>
+    <div class="section-label">Weekly (not daily)</div>
+    <div id="s-weekly"></div>
+    <div>
+      <button class="btn-reset" onclick="resetToday()">Reset today</button>
+      <span class="saved" id="saved-lbl">Saved</span>
+    </div>
+  </div>
+
+  <!-- WEEK -->
+  <div id="sec-week" class="sec">
+    <div class="section-label">Last 7 days</div>
+    <div class="week-grid" id="week-grid"></div>
+    <p style="font-size:11px;color:var(--text3);margin-top:10px">Green = 50%+ habits done. Border = today.</p>
+    <div class="section-label" style="margin-top:20px">All-time stats</div>
+    <div class="stats" style="margin-top:8px">
+      <div class="stat-card"><div class="stat-num" id="alltime-days">0</div><div class="stat-lbl">days logged</div></div>
+      <div class="stat-card"><div class="stat-num" id="alltime-streak">0</div><div class="stat-lbl">best streak</div></div>
+      <div class="stat-card"><div class="stat-num" id="alltime-pct">0%</div><div class="stat-lbl">avg completion</div></div>
+    </div>
+  </div>
+
+  <!-- READING -->
+  <div id="sec-reading" class="sec">
+    <div id="reading-container"></div>
+  </div>
+
+  <!-- GITHUB SETUP -->
+  <div id="sec-setup" class="sec">
+    <div class="info-card">
+      <h3>Option A — Use this page on GitHub Pages</h3>
+      <p>Host this tracker at <code>pratham.github.io/pm-daily-log</code> — free, public, always accessible.</p>
+      <div class="step"><span class="step-num">1</span><div>Create a new repo on GitHub named <code>pm-daily-log</code>. Set it to <strong>Public</strong>.</div></div>
+      <div class="step"><span class="step-num">2</span><div>Upload this file (<code>index.html</code>) into a <code>docs/</code> folder in the repo.</div></div>
+      <div class="step"><span class="step-num">3</span><div>Go to repo Settings → Pages → Source: <strong>Deploy from branch</strong> → Branch: <code>main</code> → Folder: <code>/docs</code>. Hit Save.</div></div>
+      <div class="step"><span class="step-num">4</span><div>In 60 seconds your tracker is live at <code>https://[yourname].github.io/pm-daily-log</code>. Bookmark it. Open it every morning.</div></div>
+    </div>
+
+    <div class="info-card">
+      <h3>Option B — Daily commit habit (green squares)</h3>
+      <p>Every evening, commit your daily log. Recruiters see a green contribution graph for 10 weeks straight.</p>
+      <div class="code-block">git clone https://github.com/[you]/pm-daily-log
+cd pm-daily-log
+
+# Every evening, run this:
+DATE=$(date +%Y-%m-%d)
+echo "## $DATE
+
+**Done:** [list what you ticked off]
+**Applied to:** [company if applicable]
+**Learned:** [one thing]
+**Tomorrow:** [one priority]
+" > logs/$DATE.md
+
+git add logs/$DATE.md
+git commit -m "Day log: $DATE"
+git push</div>
+      <p style="margin-top:8px">Takes 90 seconds. Creates a green square every day. 10 weeks = 70 green squares on your profile.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>Option C — GitHub Projects taskboard</h3>
+      <p>Turn your 10-week roadmap into a proper kanban board inside GitHub.</p>
+      <div class="step"><span class="step-num">1</span><div>In your repo, go to the <strong>Projects</strong> tab → New project → <strong>Board</strong> view.</div></div>
+      <div class="step"><span class="step-num">2</span><div>Create 4 columns: <code>This Week</code> · <code>In Progress</code> · <code>Done</code> · <code>Blocked</code></div></div>
+      <div class="step"><span class="step-num">3</span><div>Each week, create Issues for that week's tasks and add them to the board. Use labels: <code>week-1</code>, <code>week-2</code>, etc. + <code>application</code>, <code>content</code>, <code>interview-prep</code>.</div></div>
+      <div class="step"><span class="step-num">4</span><div>When you complete a task, close the Issue. GitHub auto-moves it to Done. Every closed issue = a commit-linked event = more green squares.</div></div>
+      <div class="code-block"># Install GitHub CLI (gh) to create issues from terminal:
+brew install gh   # Mac
+# or download from cli.github.com
+
+# Create a week's tasks in 30 seconds:
+gh issue create --title "W1: Write 3 Keploy impact stories" --label "week-1,interview-prep"
+gh issue create --title "W1: List 15 fintech target companies" --label "week-1,applications"
+gh issue create --title "W1: DM 3 PMs on Topmate" --label "week-1,networking"
+gh issue create --title "W1: Post 1 — LinkedIn learning post" --label "week-1,content"</div>
+    </div>
+
+    <div class="info-card">
+      <h3>Auto daily log — GitHub Actions</h3>
+      <p>This workflow automatically creates a new log Issue at 6 AM IST every day. Zero effort.</p>
+      <div class="code-block"># .github/workflows/daily-log.yml
+name: Daily Log
+on:
+  schedule:
+    - cron: '30 0 * * *'  # 6:00 AM IST (UTC+5:30)
+  workflow_dispatch:
+
+jobs:
+  create-log:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create daily log issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const today = new Date().toLocaleDateString('en-IN', {
+              timeZone: 'Asia/Kolkata',
+              weekday: 'long', year: 'numeric',
+              month: 'long', day: 'numeric'
+            });
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Daily Log — ${today}`,
+              body: `## ${today}\n\n` +
+                `### Done today\n- [ ] Morning deep work block\n- [ ] 1 interview question practiced\n- [ ] Evening deep work block\n- [ ] Daily Notion log\n\n` +
+                `### Applications\n_Company | Stage | Notes_\n\n` +
+                `### What I learned\n\n` +
+                `### One thing I'd do differently\n\n` +
+                `### Energy level (1-10)\n`,
+              labels: ['daily-log']
+            });
+</div>
+      <p style="margin-top:8px">Each morning you get a pre-formatted Issue waiting for you. Fill it in, close it, green square earned.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const HABITS = {
+  morning: [
+    {id:'h1', name:'Deep work block (6–7 AM)', sub:'PRD / case study / interview prep. No phone. Sacred.'},
+    {id:'h2', name:'No phone first 30 minutes', sub:'Start on your terms, not LinkedIn\'s algorithm\'s terms.'},
+    {id:'h3', name:'Morning walk (20 min)', sub:'No audio. Clears the head before the day starts.'},
+  ],
+  day: [
+    {id:'h4', name:'Read 1 PM article', sub:'Lenny / Shreyas / Reforge. Input only, no output mode.'},
+    {id:'h5', name:'1 interview question — written answer', sub:'Written, not just thought through. 25 min timed.'},
+    {id:'h6', name:'Keploy work done with full attention', sub:'Every day\'s work is next week\'s LinkedIn post material.'},
+  ],
+  evening: [
+    {id:'h7', name:'Evening deep work block (9–10 PM)', sub:'Portfolio / applications / prep. Non-negotiable.'},
+    {id:'h8', name:'Draft tomorrow\'s LinkedIn post', sub:'10 minutes only. Rough is fine. Just get it down.'},
+    {id:'h9', name:'Daily log (Notion + GitHub commit)', sub:'3 lines: done / tomorrow / learned. Then git push.'},
+  ],
+  weekly: [
+    {id:'h10', name:'Bhagavad Gita — 1 chapter', sub:'Karma Yoga chapter first. Action without attachment.'},
+    {id:'h11', name:'Sunday applications (5–8 roles)', sub:'Apply with one personalised line per application.'},
+    {id:'h12', name:'Sunday weekly reflection post', sub:'LinkedIn: what you built, what you learned this week.'},
+    {id:'h13', name:'Book 1 Topmate session', sub:'Senior PM in fintech. Brief them with your resume first.'},
+  ],
+};
+
+const READING = [
+  {id:'r1', cat:'Read first', name:'Shreyas Doshi — LNO Framework', sub:'20 min thread on X/LinkedIn. Changes how you prioritise everything.', bg:'#eeedfe', tc:'#3c3489'},
+  {id:'r2', cat:'Read first', name:'Shreyas Doshi — Good PM vs Great PM', sub:'Thread. 15 min. Print it and re-read before every single interview.', bg:'#eeedfe', tc:'#3c3489'},
+  {id:'r3', cat:'Read first', name:'Lenny — Activation benchmarks by industry', sub:'Shows exactly where Keploy\'s 8.4%→10% sits vs. industry peers.', bg:'#eeedfe', tc:'#3c3489'},
+  {id:'r4', cat:'Read first', name:'Lenny — How the best PMs think about metrics', sub:'Directly applicable to your North Star work at Keploy.', bg:'#eeedfe', tc:'#3c3489'},
+  {id:'r5', cat:'Watch', name:'Bangaly Kaba — Growth at Instagram (Reforge YouTube)', sub:'30 min. Best explanation of activation and retention loops ever recorded.', bg:'#e1f5ee', tc:'#085041'},
+  {id:'r6', cat:'Watch', name:'Gustaf Alströmer — Growth (YC Startup School)', sub:'YouTube, 30 min. Rethinks what "growth" means for early-stage products.', bg:'#e1f5ee', tc:'#085041'},
+  {id:'r7', cat:'Watch', name:'Kevin Hale — How to evaluate startup ideas (YC)', sub:'YouTube, 20 min. Sharp product sense builder.', bg:'#e1f5ee', tc:'#085041'},
+  {id:'r8', cat:'Watch', name:'Stripe Sessions 2024 — developer product talks', sub:'YouTube. Any session. Best example of developer-first product thinking.', bg:'#e1f5ee', tc:'#085041'},
+  {id:'r9', cat:'Buy + read', name:'Continuous Discovery Habits — Teresa Torres', sub:'The only PM book you need right now. 4 hours. Apply it to Keploy immediately.', bg:'#faeeda', tc:'#633806'},
+  {id:'r10', cat:'Subscribe', name:'Lenny\'s Newsletter (free tier)', sub:'lennysnewsletter.com. Read every new issue without exception.', bg:'#faece7', tc:'#712b13'},
+  {id:'r11', cat:'Subscribe', name:'Fintech Blueprint — Lex Sokolin', sub:'Weekly fintech context. Makes you sound like you\'ve been in fintech 3 years.', bg:'#faece7', tc:'#712b13'},
+  {id:'r12', cat:'Subscribe', name:'Not Boring — Packy McCormick', sub:'Read his Stripe and Plaid teardowns first. notboring.co', bg:'#faece7', tc:'#712b13'},
+  {id:'r13', cat:'Reference', name:'a16z State of Fintech — latest annual report', sub:'Read once. Gives you the global picture before Jar / Setu / Razorpay interviews.', bg:'#f1efe8', tc:'#5f5e5a'},
+];
+
+const allHabits = () => Object.values(HABITS).flat();
+const todayKey = () => new Date().toISOString().slice(0,10);
+const dayKeys = (n) => Array.from({length:n},(_,i)=>{const d=new Date();d.setDate(d.getDate()-n+1+i);return d.toISOString().slice(0,10)});
+
+let state = {}, readState = {};
+
+function load() {
+  try { state = JSON.parse(localStorage.getItem('pm_habits_v3')||'{}'); } catch(e) { state={}; }
+  try { readState = JSON.parse(localStorage.getItem('pm_reading_v1')||'{}'); } catch(e) { readState={}; }
+}
+function save() {
+  localStorage.setItem('pm_habits_v3', JSON.stringify(state));
+  localStorage.setItem('pm_reading_v1', JSON.stringify(readState));
+  const el = document.getElementById('saved-lbl');
+  el.style.opacity='1'; setTimeout(()=>el.style.opacity='0',1500);
+}
+
+function habitStreak(hid) {
+  let s=0;
+  for(let i=1;i<=90;i++){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const k=d.toISOString().slice(0,10);
+    if(state[k]&&state[k][hid]) s++; else break;
+  }
+  return s;
+}
+function dayStreak() {
+  let s=0;
+  const all=allHabits();
+  for(let i=1;i<=90;i++){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const k=d.toISOString().slice(0,10);
+    const day=state[k]||{};
+    if(all.filter(h=>day[h.id]).length/all.length>=0.5) s++; else break;
+  }
+  return s;
+}
+function weekDone() {
+  const all=allHabits(); let total=0;
+  dayKeys(7).forEach(k=>{ total+=allHabits().filter(h=>(state[k]||{})[h.id]).length; });
+  return total;
+}
+
+function renderSection(id, habits) {
+  const today=todayKey(), ts=state[today]||{};
+  document.getElementById(id).innerHTML = habits.map(h=>{
+    const done=!!ts[h.id], s=habitStreak(h.id);
+    return `<div class="habit${done?' done':''}" onclick="toggle('${h.id}')">
+      <div class="cb">${done?`<svg width="11" height="11" viewBox="0 0 11 11"><path d="M2 5.5l2.5 2.5L9 3" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}</div>
+      <div class="habit-info">
+        <div class="habit-name">${h.name}</div>
+        <div class="habit-sub">${h.sub}</div>
+      </div>
+      <div class="habit-streak">${s>0?s+'d 🔥':''}</div>
+    </div>`;
+  }).join('');
+}
+
+function updateStats() {
+  const today=todayKey(), ts=state[today]||{}, all=allHabits();
+  const done=all.filter(h=>ts[h.id]).length;
+  const pct=Math.round(done/all.length*100);
+  document.getElementById('streak-num').textContent=dayStreak();
+  document.getElementById('done-num').textContent=done;
+  document.getElementById('total-num').textContent=all.length;
+  document.getElementById('week-num').textContent=weekDone();
+  document.getElementById('pct-lbl').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+}
+
+function renderAll() {
+  renderSection('s-morning',HABITS.morning);
+  renderSection('s-day',HABITS.day);
+  renderSection('s-evening',HABITS.evening);
+  renderSection('s-weekly',HABITS.weekly);
+  updateStats();
+  renderWeek();
+}
+
+function toggle(hid) {
+  const today=todayKey();
+  if(!state[today]) state[today]={};
+  state[today][hid]=!state[today][hid];
+  renderAll(); save();
+}
+function resetToday() { state[todayKey()]={};; renderAll(); save(); }
+
+function renderWeek() {
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const today=todayKey(), keys=dayKeys(7), all=allHabits();
+  document.getElementById('week-grid').innerHTML = keys.map(k=>{
+    const ts=state[k]||{}, done=all.filter(h=>ts[h.id]).length;
+    const pct=Math.round(done/all.length*100), isToday=k===today;
+    const d=new Date(k+'T12:00:00'), dn=days[d.getDay()===0?6:d.getDay()-1];
+    return `<div class="day-cell${done>0?' filled':''}${isToday?' today':''}">
+      <div class="day-dn">${dn}</div>
+      ${done>0?`<div class="day-pct">${pct}%</div>`:`<div style="font-size:9px;color:var(--text3)">—</div>`}
+    </div>`;
+  }).join('');
+
+  // all-time stats
+  const loggedDays = Object.keys(state).filter(k=>all.filter(h=>state[k][h.id]).length>0);
+  let bestStreak=0,cur=0;
+  for(let i=0;i<90;i++){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);const day=state[k]||{};if(all.filter(h=>day[h.id]).length/all.length>=0.5){cur++;bestStreak=Math.max(bestStreak,cur);}else cur=0;}
+  const allPcts=loggedDays.map(k=>all.filter(h=>state[k][h.id]).length/all.length*100);
+  const avgPct=allPcts.length>0?Math.round(allPcts.reduce((a,b)=>a+b,0)/allPcts.length):0;
+  document.getElementById('alltime-days').textContent=loggedDays.length;
+  document.getElementById('alltime-streak').textContent=bestStreak;
+  document.getElementById('alltime-pct').textContent=avgPct+'%';
+}
+
+function renderReading() {
+  const cats=[...new Set(READING.map(r=>r.cat))];
+  document.getElementById('reading-container').innerHTML = cats.map(cat=>{
+    const items=READING.filter(r=>r.cat===cat);
+    const done=items.filter(r=>readState[r.id]).length;
+    return `<div class="section-label">${cat} — ${done}/${items.length}</div>`+
+    items.map(r=>{
+      const d=!!readState[r.id];
+      return `<div class="habit${d?' done':''}" onclick="toggleRead('${r.id}')">
+        <div class="cb">${d?`<svg width="11" height="11" viewBox="0 0 11 11"><path d="M2 5.5l2.5 2.5L9 3" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}</div>
+        <div class="habit-info">
+          <div class="habit-name">${r.name}<span class="pill" style="background:${r.bg};color:${r.tc}">${r.cat}</span></div>
+          <div class="habit-sub">${r.sub}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }).join('');
+}
+function toggleRead(rid) { readState[rid]=!readState[rid]; renderReading(); save(); }
+
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+  event.target.classList.add('on');
+  if(id==='reading') renderReading();
+}
+
+const now=new Date();
+const days2=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+document.getElementById('today-label').textContent=`${days2[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()} · Week 1 of 10`;
+
+load(); renderAll();
+</script>
+</body>
+</html>

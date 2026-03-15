@@ -1,0 +1,76 @@
+name: Weekly Review Issue
+on:
+  schedule:
+    - cron: '0 3 * * 0'   # Sunday 8:30 AM IST
+  workflow_dispatch:
+
+jobs:
+  create-weekly-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create weekly review issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const now = new Date(new Date().toLocaleString("en-US", {timeZone: "Asia/Kolkata"}));
+            const start = new Date('2026-03-15');
+            const weekNum = Math.ceil((now - start) / (7 * 24 * 60 * 60 * 1000)) + 1;
+
+            const body = `## Week ${weekNum} of 10 — Sunday Review
+
+---
+
+### Numbers this week
+- Applications sent: 
+- Active conversations: 
+- Interviews scheduled: 
+- LinkedIn posts published: 
+- Topmate sessions done: 
+
+---
+
+### What I shipped this week
+_(case study / PRD / prototype / post)_
+
+
+### Biggest win
+
+
+### Where I got stuck
+
+
+### Story worth banking as a PDF?
+- [ ] Yes → generate story PDF and attach to this issue
+- [ ] No new story this week
+
+---
+
+### LinkedIn posts this week
+- [ ] Post 1 published:
+- [ ] Post 2 published:
+- [ ] Post 3 published:
+
+---
+
+### Energy level this week (1–10):
+
+### What I'm doing differently next week:
+
+---
+
+### Sunday tasks
+- [ ] Apply to 5–8 roles
+- [ ] Send 2–3 DMs for coffee chats
+- [ ] Post weekly reflection on LinkedIn
+- [ ] Plan next week's top 3 tasks
+
+---
+*Close when Sunday review is complete.*`;
+
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Week ${weekNum} Review`,
+              body: body,
+              labels: ['weekly-review']
+            });
