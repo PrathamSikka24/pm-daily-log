@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pratham's Learning OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f0e0c;
+  --ink2: #3d3c38;
+  --ink3: #7a7870;
+  --ink4: #b8b5ac;
+  --paper: #faf9f5;
+  --paper2: #f0ede4;
+  --paper3: #e8e4d8;
+  --accent: #c8441a;
+  --accent2: #1a6b4a;
+  --accent3: #1a3d6b;
+  --gold: #b8941a;
+  --rule: rgba(15,14,12,0.1);
+  --r: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Layout */
+.layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+.sidebar {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 28px 20px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.main { padding: 32px 36px; max-width: 760px; }
+
+/* Sidebar */
+.logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  color: var(--paper);
+  margin-bottom: 4px;
+  letter-spacing: -0.3px;
+}
+.logo span { color: var(--accent); font-style: italic; }
+.logo-sub { font-size: 11px; color: var(--ink4); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 28px; }
+
+.nav-label { font-size: 10px; color: var(--ink4); letter-spacing: .08em; text-transform: uppercase; margin: 20px 0 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--r);
+  font-size: 13px; color: rgba(250,249,245,0.6);
+  cursor: pointer; transition: all .15s;
+  margin-bottom: 2px;
+}
+.nav-item:hover { background: rgba(255,255,255,0.08); color: var(--paper); }
+.nav-item.on { background: rgba(200,68,26,0.2); color: var(--paper); }
+.nav-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+.sidebar-progress { margin-top: auto; padding-top: 20px; border-top: 0.5px solid rgba(255,255,255,0.1); }
+.sp-label { font-size: 10px; color: var(--ink4); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.sp-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; margin-bottom: 6px; }
+.sp-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width .5s; }
+.sp-nums { font-size: 11px; color: var(--ink4); }
+
+/* Today hero */
+.today-hero {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 12px;
+  padding: 28px 32px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.today-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(200,68,26,0.12);
+}
+.hero-eyebrow { font-size: 11px; color: var(--ink4); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.hero-day { font-family: 'DM Serif Display', serif; font-size: 30px; color: var(--paper); margin-bottom: 4px; line-height: 1.1; }
+.hero-day span { color: var(--accent); font-style: italic; }
+.hero-sub { font-size: 13px; color: var(--ink4); margin-bottom: 24px; }
+.today-card {
+  background: rgba(255,255,255,0.06);
+  border: 0.5px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  padding: 16px 18px;
+  margin-bottom: 10px;
+}
+.tc-type { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.tc-title { font-size: 15px; font-weight: 500; color: var(--paper); margin-bottom: 4px; line-height: 1.4; }
+.tc-meta { font-size: 12px; color: rgba(250,249,245,0.5); margin-bottom: 12px; }
+.tc-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  background: var(--accent);
+  color: white; font-size: 12px; font-weight: 500;
+  border-radius: var(--r); cursor: pointer; border: none;
+  text-decoration: none; transition: opacity .15s;
+}
+.tc-btn:hover { opacity: .85; }
+.tc-btn-done {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  background: rgba(26,107,74,0.25);
+  color: #4ecb8a; font-size: 12px; font-weight: 500;
+  border-radius: var(--r); cursor: pointer; border: 0.5px solid rgba(78,203,138,0.3);
+  margin-left: 8px;
+}
+.paid-badge { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 20px; background: rgba(184,148,26,0.2); color: #e8c050; font-weight: 500; margin-left: 6px; vertical-align: middle; }
+.free-badge { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 20px; background: rgba(26,107,74,0.2); color: #4ecb8a; font-weight: 500; margin-left: 6px; vertical-align: middle; }
+
+/* Section header */
+.sec-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+.sec-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--ink); }
+.sec-sub { font-size: 12px; color: var(--ink3); }
+
+/* Curriculum weeks */
+.week-block { margin-bottom: 24px; }
+.week-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: var(--paper2);
+  border-radius: var(--r) var(--r) 0 0;
+  border: 0.5px solid var(--rule);
+  cursor: pointer;
+}
+.week-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink3); min-width: 56px; }
+.week-theme { font-size: 13px; font-weight: 500; color: var(--ink); flex: 1; }
+.week-count { font-size: 11px; color: var(--ink4); }
+.week-done-count { font-size: 11px; color: var(--accent2); font-weight: 500; }
+.week-items { border: 0.5px solid var(--rule); border-top: none; border-radius: 0 0 var(--r) var(--r); overflow: hidden; display: none; }
+.week-items.open { display: block; }
+
+.read-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 0.5px solid var(--rule);
+  transition: background .15s;
+}
+.read-item:last-child { border-bottom: none; }
+.read-item:hover { background: var(--paper2); }
+.read-item.done { opacity: 0.5; }
+.ri-check {
+  width: 18px; height: 18px; border-radius: 4px;
+  border: 1.5px solid var(--ink4);
+  flex-shrink: 0; margin-top: 2px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.read-item.done .ri-check { background: var(--accent2); border-color: var(--accent2); }
+.ri-info { flex: 1; }
+.ri-title { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.4; margin-bottom: 3px; }
+.read-item.done .ri-title { text-decoration: line-through; color: var(--ink3); }
+.ri-meta { font-size: 11px; color: var(--ink3); }
+.ri-tags { margin-top: 5px; display: flex; gap: 5px; flex-wrap: wrap; }
+.tag { font-size: 10px; padding: 1px 7px; border-radius: 20px; font-weight: 500; }
+.tag-pm   { background: #eeedfe; color: #3c3489; }
+.tag-ft   { background: #e1f5ee; color: #085041; }
+.tag-ai   { background: #faeeda; color: #633806; }
+.tag-mind { background: #fbeaf0; color: #72243e; }
+.tag-vid  { background: #faece7; color: #712b13; }
+.ri-time { font-size: 11px; color: var(--ink4); flex-shrink: 0; margin-top: 2px; white-space: nowrap; }
+.ri-link { font-size: 11px; color: var(--accent); text-decoration: none; margin-top: 4px; display: inline-block; }
+.ri-link:hover { text-decoration: underline; }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; margin-bottom: 24px; border-bottom: 1px solid var(--rule); }
+.tab { padding: 8px 14px; font-size: 13px; color: var(--ink3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .15s; }
+.tab:hover { color: var(--ink); }
+.tab.on { color: var(--ink); font-weight: 500; border-bottom-color: var(--accent); }
+.sec { display: none; }
+.sec.on { display: block; }
+
+/* Streak / stats row */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+.stat { background: var(--paper2); border: 0.5px solid var(--rule); border-radius: var(--r); padding: 14px; }
+.stat-n { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--ink); line-height: 1; margin-bottom: 4px; }
+.stat-l { font-size: 11px; color: var(--ink3); text-transform: uppercase; letter-spacing: .04em; }
+
+/* Mobile */
+@media (max-width: 700px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; }
+  .main { padding: 20px 16px; }
+  .stats-row { grid-template-columns: repeat(2,1fr); }
+  .today-hero { padding: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">Learning <span>OS</span></div>
+  <div class="logo-sub">Pratham Sikka · 10 weeks</div>
+
+  <div class="nav-label">Navigate</div>
+  <div class="nav-item on" onclick="showTab('today')">
+    <div class="nav-dot" style="background:#c8441a"></div> Today's reading
+  </div>
+  <div class="nav-item" onclick="showTab('curriculum')">
+    <div class="nav-dot" style="background:#1a6b4a"></div> Full curriculum
+  </div>
+  <div class="nav-item" onclick="showTab('quick')">
+    <div class="nav-dot" style="background:#1a3d6b"></div> Quick reads (5 min)
+  </div>
+  <div class="nav-item" onclick="showTab('deep')">
+    <div class="nav-dot" style="background:#b8941a"></div> Deep dives (30+ min)
+  </div>
+
+  <div class="nav-label">By topic</div>
+  <div class="nav-item" onclick="filterTag('pm')">
+    <div class="nav-dot" style="background:#534ab7"></div> PM craft
+  </div>
+  <div class="nav-item" onclick="filterTag('ft')">
+    <div class="nav-dot" style="background:#1d9e75"></div> Fintech domain
+  </div>
+  <div class="nav-item" onclick="filterTag('ai')">
+    <div class="nav-dot" style="background:#ba7517"></div> AI product
+  </div>
+  <div class="nav-item" onclick="filterTag('mind')">
+    <div class="nav-dot" style="background:#993556"></div> Mindset / energy
+  </div>
+
+  <div class="sidebar-progress">
+    <div class="sp-label">10-week progress</div>
+    <div class="sp-bar"><div class="sp-fill" id="overall-bar" style="width:0%"></div></div>
+    <div class="sp-nums"><span id="overall-done">0</span> / <span id="overall-total">0</span> items read</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TODAY TAB -->
+  <div id="sec-today" class="sec on">
+
+    <div class="today-hero">
+      <div class="hero-eyebrow">Your reading assignment</div>
+      <div class="hero-day" id="hero-day">Loading...</div>
+      <div class="hero-sub" id="hero-sub">Week 1 of 10 · PM Switch Roadmap</div>
+      <div id="today-cards"></div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-n" id="s-streak">0</div><div class="stat-l">day streak</div></div>
+      <div class="stat"><div class="stat-n" id="s-done">0</div><div class="stat-l">items read</div></div>
+      <div class="stat"><div class="stat-n" id="s-week">0</div><div class="stat-l">this week</div></div>
+      <div class="stat"><div class="stat-n" id="s-pct">0%</div><div class="stat-l">complete</div></div>
+    </div>
+
+    <div class="sec-header">
+      <div class="sec-title">Coming up next</div>
+      <div class="sec-sub">Your next 3 unread items</div>
+    </div>
+    <div id="upcoming-list"></div>
+
+  </div>
+
+  <!-- CURRICULUM TAB -->
+  <div id="sec-curriculum" class="sec">
+    <div class="sec-header">
+      <div class="sec-title">10-week curriculum</div>
+      <div class="sec-sub" id="curr-progress">Loading...</div>
+    </div>
+    <div id="curriculum-container"></div>
+  </div>
+
+  <!-- QUICK READS TAB -->
+  <div id="sec-quick" class="sec">
+    <div class="sec-header">
+      <div class="sec-title">Quick reads</div>
+      <div class="sec-sub">Under 10 minutes · Read on commute or lunch</div>
+    </div>
+    <div id="quick-list"></div>
+  </div>
+
+  <!-- DEEP DIVES TAB -->
+  <div id="sec-deep" class="sec">
+    <div class="sec-header">
+      <div class="sec-title">Deep dives</div>
+      <div class="sec-sub">30+ minutes · Use your morning or evening block</div>
+    </div>
+    <div id="deep-list"></div>
+  </div>
+
+</main>
+</div>
+
+<script>
+// ─── CURRICULUM DATA ──────────────────────────────────────────────────────────
+const CURRICULUM = [
+  {
+    week: 1, theme: "PM foundations — what you actually need right now",
+    items: [
+      { id:'w1r1', title:"Shreyas Doshi — The LNO Framework", meta:"Thread on X · 15 min · Free", time:"15 min", tags:['pm'], free:true, url:"https://twitter.com/shreyas/status/1218724470933991425", why:"Changes how you prioritise everything. Read this before any interview." },
+      { id:'w1r2', title:"Shreyas Doshi — What separates good PMs from great PMs", meta:"Thread on X · 15 min · Free", time:"15 min", tags:['pm'], free:true, url:"https://twitter.com/shreyas/status/1249039638829793280", why:"Print this and re-read before every single interview." },
+      { id:'w1r3', title:"Lenny Rachitsky — The best PMs I know all do this", meta:"Lenny's Newsletter · 10 min · Free", time:"10 min", tags:['pm'], free:true, url:"https://www.lennysnewsletter.com/p/the-best-pms-i-know-all-do-this", why:"Immediately actionable. Maps directly to your Keploy work." },
+      { id:'w1r4', title:"Bhagavad Gita Chapter 2 — The eternal soul (Sankhya Yoga)", meta:"Chapter · 20 min · Free", time:"20 min", tags:['mind'], free:true, url:"https://www.holy-bhagavad-gita.org/chapter/2", why:"Foundation chapter. The action-without-attachment framework starts here." },
+    ]
+  },
+  {
+    week: 2, theme: "Metrics & activation — your strongest current area",
+    items: [
+      { id:'w2r1', title:"Lenny — What is a good activation rate? Benchmarks by industry", meta:"Lenny's Newsletter · 15 min · Free", time:"15 min", tags:['pm','ft'], free:true, url:"https://www.lennysnewsletter.com/p/what-is-a-good-activation-rate", why:"Shows exactly where Keploy's 8.4%→10% sits vs. industry. Use this in interviews." },
+      { id:'w2r2', title:"Reforge — North Star Metric guide (Brian Balfour)", meta:"Reforge Blog · 20 min · Free", time:"20 min", tags:['pm'], free:true, url:"https://www.reforge.com/blog/north-star-metric", why:"You defined Keploy's North Star. This gives you the vocabulary to explain why." },
+      { id:'w2r3', title:"Bangaly Kaba — Growth at Instagram (Reforge YouTube)", meta:"YouTube · 35 min · Free", time:"35 min", tags:['pm','vid'], free:true, url:"https://www.youtube.com/watch?v=8CNFvNs7P8Y", why:"Best explanation of activation and retention loops ever recorded." },
+      { id:'w2r4', title:"Shreyas Doshi — Outcome vs. output vs. activity", meta:"Thread on X · 10 min · Free", time:"10 min", tags:['pm'], free:true, url:"https://twitter.com/shreyas/status/1282690383673827329", why:"The framing you need for every metrics interview question." },
+    ]
+  },
+  {
+    week: 3, theme: "Fintech domain — build the context before the interviews",
+    items: [
+      { id:'w3r1', title:"a16z — State of Fintech 2024 (annual report)", meta:"a16z · 40 min · Free", time:"40 min", tags:['ft'], free:true, url:"https://a16z.com/state-of-fintech-2024/", why:"Read once. Gives you the global picture before Jar / Setu / Razorpay interviews." },
+      { id:'w3r2', title:"Packy McCormick — The Stripe Story (Not Boring)", meta:"Not Boring · 30 min · Free", time:"30 min", tags:['ft','pm'], free:true, url:"https://www.notboring.co/p/stripe-the-internet-economy", why:"Understand how the best developer-facing fintech company thinks. Pure context building." },
+      { id:'w3r3', title:"How UPI works — NPCI technical overview", meta:"NPCI / Article · 15 min · Free", time:"15 min", tags:['ft'], free:true, url:"https://www.npci.org.in/what-we-do/upi/product-overview", why:"You'll be asked about payments infrastructure in every fintech PM interview." },
+      { id:'w3r4', title:"Fintech Blueprint — What is banking-as-a-service?", meta:"Newsletter · 15 min · Free (first article)", time:"15 min", tags:['ft'], free:true, url:"https://www.fintechblueprint.com/p/what-is-banking-as-a-service-baas", why:"BaaS is the infrastructure behind Setu, Razorpay, Cashfree. Know it." },
+    ]
+  },
+  {
+    week: 4, theme: "User research & discovery — Teresa Torres week",
+    items: [
+      { id:'w4r1', title:"Teresa Torres — Continuous Discovery Habits (buy the book)", meta:"Book · 4 hrs · Paid (~₹600)", time:"4 hrs", tags:['pm'], free:false, url:"https://www.amazon.in/Continuous-Discovery-Habits-Discover-Products/dp/1736633309", why:"The only PM book you need right now. Apply it to Keploy. Write a LinkedIn post about it." },
+      { id:'w4r2', title:"Teresa Torres — What is continuous discovery? (free article)", meta:"ProductTalk · 15 min · Free", time:"15 min", tags:['pm'], free:true, url:"https://www.producttalk.org/2021/08/product-discovery/", why:"Free summary of the book's core idea. Read this before buying." },
+      { id:'w4r3', title:"Lenny — How to run a user interview (April Dunford framework)", meta:"Lenny's Newsletter · 15 min · Free", time:"15 min", tags:['pm'], free:true, url:"https://www.lennysnewsletter.com/p/how-to-run-user-interviews", why:"Directly applicable — you need this for coffee chats and research at Keploy." },
+      { id:'w4r4', title:"Bhagavad Gita Chapter 3 — Karma Yoga (action without attachment)", meta:"Chapter · 20 min · Free", time:"20 min", tags:['mind'], free:true, url:"https://www.holy-bhagavad-gita.org/chapter/3", why:"This chapter is why you post on LinkedIn without worrying about likes." },
+    ]
+  },
+  {
+    week: 5, theme: "Growth frameworks — prepare for fintech PM interviews",
+    items: [
+      { id:'w5r1', title:"Gustaf Alströmer — How to grow a product (YC Startup School)", meta:"YouTube · 28 min · Free", time:"28 min", tags:['pm','vid'], free:true, url:"https://www.youtube.com/watch?v=6lY9CYIY4pQ", why:"Rethinks what 'growth' means for early-stage products. Directly applicable." },
+      { id:'w5r2', title:"Lenny — How today's fastest growing B2B businesses are growing", meta:"Lenny's Newsletter · 20 min · Free", time:"20 min", tags:['pm','ft'], free:true, url:"https://www.lennysnewsletter.com/p/how-todays-fastest-growing-b2b", why:"Fintech is mostly B2B. This is how Razorpay / Setu / Juspay grow." },
+      { id:'w5r3', title:"Reforge — The product-market fit pyramid", meta:"Reforge Blog · 15 min · Free", time:"15 min", tags:['pm'], free:true, url:"https://www.reforge.com/blog/product-market-fit-pyramid", why:"A framework you'll use in strategy interview questions. Know it cold." },
+      { id:'w5r4', title:"Packy McCormick — Plaid's infrastructure story (Not Boring)", meta:"Not Boring · 25 min · Free", time:"25 min", tags:['ft'], free:true, url:"https://www.notboring.co/p/plaid-the-fintech-arms-dealer", why:"Best explanation of fintech infrastructure thinking. Reads fast." },
+    ]
+  },
+  {
+    week: 6, theme: "AI product management — your technical moat",
+    items: [
+      { id:'w6r1', title:"Lenny — How AI is changing product management", meta:"Lenny's Newsletter · 20 min · Free", time:"20 min", tags:['pm','ai'], free:true, url:"https://www.lennysnewsletter.com/p/how-ai-is-changing-product-management", why:"The framing you need for every 'what does an AI PM do?' interview question." },
+      { id:'w6r2', title:"Kevin Hale — How to evaluate startup ideas (YC)", meta:"YouTube · 22 min · Free", time:"22 min", tags:['pm','vid'], free:true, url:"https://www.youtube.com/watch?v=DOtCl5PU8F0", why:"Sharp product sense builder. Will improve your case answers immediately." },
+      { id:'w6r3', title:"Stripe Sessions 2024 — Building developer-first products", meta:"YouTube · 30 min · Free", time:"30 min", tags:['ai','ft','vid'], free:true, url:"https://www.youtube.com/results?search_query=stripe+sessions+2024+developer+products", why:"Best example of developer-first product thinking. Your Keploy work mapped to a global standard." },
+      { id:'w6r4', title:"Shreyas Doshi — Being glue (the invisible PM work)", meta:"Thread on X · 10 min · Free", time:"10 min", tags:['pm'], free:true, url:"https://twitter.com/shreyas/status/1249039638829793280", why:"The enterprise delivery work you did at Keploy — this explains why it matters." },
+    ]
+  },
+  {
+    week: 7, theme: "Interview prep reading — sharpen before the loops start",
+    items: [
+      { id:'w7r1', title:"Lenny — The ultimate guide to PM interview prep", meta:"Lenny's Newsletter · 25 min · Free", time:"25 min", tags:['pm'], free:true, url:"https://www.lennysnewsletter.com/p/pm-interview-prep", why:"The most referenced PM interview guide. Read once, refer back often." },
+      { id:'w7r2', title:"Exponent — Product design framework (CIRCLES method)", meta:"Exponent Blog · 15 min · Free", time:"15 min", tags:['pm'], free:true, url:"https://www.tryexponent.com/blog/pm-interview-design-framework", why:"Know this framework so well you can run it automatically under pressure." },
+      { id:'w7r3', title:"Shreyas Doshi — How to answer 'what would you build next?' questions", meta:"Thread on X · 10 min · Free", time:"10 min", tags:['pm'], free:true, url:"https://twitter.com/shreyas/status/1400921790416338944", why:"The strategy question you'll get at every fintech PM interview." },
+      { id:'w7r4', title:"Fintech Blueprint — India's account aggregator framework explained", meta:"Newsletter · 15 min · Free", time:"15 min", tags:['ft'], free:true, url:"https://www.fintechblueprint.com/p/india-account-aggregator", why:"Setu is built on AA. Walk into that interview knowing more than the interviewer expects." },
+    ]
+  },
+  {
+    week: 8, theme: "Strategy & prioritisation — the hardest interview questions",
+    items: [
+      { id:'w8r1', title:"Shreyas Doshi — Prioritisation frameworks (RICE vs. ICE vs. Kano)", meta:"Thread on X · 15 min · Free", time:"15 min", tags:['pm'], free:true, url:"https://twitter.com/shreyas/status/1264457559090884608", why:"You will be asked 'how do you prioritise?' in every single interview." },
+      { id:'w8r2', title:"Lenny — How to build a product roadmap (the best approach)", meta:"Lenny's Newsletter · 20 min · Free", time:"20 min", tags:['pm'], free:true, url:"https://www.lennysnewsletter.com/p/how-to-build-a-product-roadmap", why:"Roadmapping question is standard at Series B+ companies. Have a clear answer." },
+      { id:'w8r3', title:"Not Boring — CRED: why they built what they built", meta:"Not Boring · 25 min · Free", time:"25 min", tags:['ft'], free:true, url:"https://www.notboring.co/p/cred", why:"CRED is on your target list. Know their product strategy deeply before applying." },
+      { id:'w8r4', title:"Bhagavad Gita Chapter 6 — Dhyana Yoga (meditation and focus)", meta:"Chapter · 20 min · Free", time:"20 min", tags:['mind'], free:true, url:"https://www.holy-bhagavad-gita.org/chapter/6", why:"Week 8 is when interviews are in flight and pressure is highest. Anchor here." },
+    ]
+  },
+  {
+    week: 9, theme: "Closing strong — negotiate, reflect, synthesise",
+    items: [
+      { id:'w9r1', title:"Lenny — How to negotiate your job offer (the complete guide)", meta:"Lenny's Newsletter · 20 min · Free", time:"20 min", tags:['pm'], free:true, url:"https://www.lennysnewsletter.com/p/how-to-negotiate-your-job-offer", why:"A 15% bump in week 10 compounds for years. Know this before the offer arrives." },
+      { id:'w9r2', title:"Shreyas Doshi — How to evaluate a job offer as a PM", meta:"Thread on X · 10 min · Free", time:"10 min", tags:['pm'], free:true, url:"https://twitter.com/shreyas/status/1376901513379246083", why:"Not just salary — equity, learning curve, team quality. Know what to look for." },
+      { id:'w9r3', title:"Fintech Blueprint — The future of B2B payments in India", meta:"Newsletter · 15 min · Free (1 per month)", time:"15 min", tags:['ft'], free:true, url:"https://www.fintechblueprint.com", why:"Domain context for final-round interviews. Shows you think long-term." },
+      { id:'w9r4', title:"Lenny — The best career advice I ever received", meta:"Lenny's Newsletter · 10 min · Free", time:"10 min", tags:['pm','mind'], free:true, url:"https://www.lennysnewsletter.com/p/best-career-advice", why:"Good pre-offer-decision reading. Grounding." },
+    ]
+  },
+  {
+    week: 10, theme: "Retrospective — close the loop, write the story",
+    items: [
+      { id:'w10r1', title:"Teresa Torres — How to tell your product story in interviews", meta:"ProductTalk · 15 min · Free", time:"15 min", tags:['pm'], free:true, url:"https://www.producttalk.org/2022/04/product-interview-story/", why:"Week 10 is offer time. Know how to narrate the journey." },
+      { id:'w10r2', title:"Shreyas Doshi — The first 90 days as a PM at a new company", meta:"Thread on X · 10 min · Free", time:"10 min", tags:['pm'], free:true, url:"https://twitter.com/shreyas/status/1379917918264373254", why:"Read this before your first day at the new role." },
+      { id:'w10r3', title:"Lenny — How to build relationships that matter in your career", meta:"Lenny's Newsletter · 15 min · Free", time:"15 min", tags:['pm','mind'], free:true, url:"https://www.lennysnewsletter.com/p/how-to-build-relationships", why:"The network you built in 10 weeks matters for the next 10 years." },
+      { id:'w10r4', title:"Bhagavad Gita Chapter 18 — Moksha Yoga (the final teaching)", meta:"Chapter · 25 min · Free", time:"25 min", tags:['mind'], free:true, url:"https://www.holy-bhagavad-gita.org/chapter/18", why:"Last chapter. The full synthesis. Read it when you get the offer." },
+    ]
+  },
+];
+
+const ALL_ITEMS = CURRICULUM.flatMap(w => w.items.map(i => ({...i, week: w.week})));
+const START_DATE = new Date('2026-03-15');
+
+// ─── STATE ─────────────────────────────────────────────────────────────────────
+let readState = {};
+let readDays = {};
+
+function load() {
+  try { readState = JSON.parse(localStorage.getItem('los_read_v1') || '{}'); } catch(e) {}
+  try { readDays = JSON.parse(localStorage.getItem('los_days_v1') || '{}'); } catch(e) {}
+}
+function save() {
+  localStorage.setItem('los_read_v1', JSON.stringify(readState));
+  localStorage.setItem('los_days_v1', JSON.stringify(readDays));
+}
+
+function todayKey() { return new Date().toISOString().slice(0,10); }
+
+function getCurrentWeek() {
+  const diff = new Date() - START_DATE;
+  const w = Math.floor(diff / (7*24*60*60*1000)) + 1;
+  return Math.max(1, Math.min(10, w));
+}
+
+function getStreak() {
+  let s = 0;
+  for (let i = 1; i <= 60; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    if (readDays[d.toISOString().slice(0,10)]) s++; else break;
+  }
+  return s;
+}
+
+function getTodayItems() {
+  const w = getCurrentWeek();
+  const weekItems = CURRICULUM.find(c => c.week === w)?.items || [];
+  // Assign one item per day of the week (Mon=0..Sun=6), cycling through 4 items
+  const dayOfWeek = new Date().getDay(); // 0=Sun
+  const idx = (dayOfWeek === 0 ? 6 : dayOfWeek - 1) % weekItems.length;
+  // Return today's assigned + next unread
+  const assigned = weekItems[idx];
+  const unread = weekItems.filter(i => !readState[i.id] && i.id !== assigned.id).slice(0,1);
+  return [assigned, ...unread].filter(Boolean);
+}
+
+function getUpcoming() {
+  return ALL_ITEMS.filter(i => !readState[i.id]).slice(0, 3);
+}
+
+function markRead(id) {
+  readState[id] = !readState[id];
+  const today = todayKey();
+  const doneToday = ALL_ITEMS.filter(i => readState[i.id] && i.week === getCurrentWeek()).length;
+  if (doneToday > 0) readDays[today] = true;
+  save();
+  renderAll();
+}
+
+// ─── RENDER ────────────────────────────────────────────────────────────────────
+function tagHtml(tags) {
+  return tags.map(t => `<span class="tag tag-${t}">${{pm:'PM craft',ft:'Fintech',ai:'AI product',mind:'Mindset',vid:'Video'}[t]||t}</span>`).join('');
+}
+
+function itemHtml(item, showWhy=false) {
+  const done = readState[item.id];
+  return `<div class="read-item${done?' done':''}" id="ri-${item.id}">
+    <div class="ri-check" onclick="markRead('${item.id}')">
+      ${done?`<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}
+    </div>
+    <div class="ri-info">
+      <div class="ri-title">${item.title}${item.free?`<span class="free-badge">Free</span>`:`<span class="paid-badge">Paid</span>`}</div>
+      <div class="ri-meta">${item.meta}</div>
+      ${showWhy && item.why ? `<div class="ri-meta" style="margin-top:4px;font-style:italic;color:#5f5e5a">${item.why}</div>` : ''}
+      <div class="ri-tags">${tagHtml(item.tags)}</div>
+      <a class="ri-link" href="${item.url}" target="_blank" rel="noopener">Open resource →</a>
+    </div>
+    <div class="ri-time">${item.time}</div>
+  </div>`;
+}
+
+function renderToday() {
+  const now = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const w = getCurrentWeek();
+
+  document.getElementById('hero-day').innerHTML = `${days[now.getDay()]}, <span>${months[now.getMonth()]} ${now.getDate()}</span>`;
+  document.getElementById('hero-sub').textContent = `Week ${w} of 10 · PM Switch Roadmap`;
+
+  const todayItems = getTodayItems();
+  document.getElementById('today-cards').innerHTML = todayItems.map(item => {
+    const done = readState[item.id];
+    return `<div class="today-card">
+      <div class="tc-type" style="color:${item.tags.includes('ft')?'#4ecb8a':item.tags.includes('ai')?'#e8c050':'#ff8c6b'}">${item.tags.map(t=>({pm:'PM craft',ft:'Fintech',ai:'AI product',mind:'Mindset',vid:'Video'}[t]||t)).join(' · ')}</div>
+      <div class="tc-title">${item.title}${item.free?`<span class="free-badge">Free</span>`:`<span class="paid-badge">Paid</span>`}</div>
+      <div class="tc-meta">${item.meta} · ${item.time}</div>
+      <a class="tc-btn" href="${item.url}" target="_blank" rel="noopener" onclick="markRead('${item.id}')">
+        <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8M6 2l4 4-4 4" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Read now
+      </a>
+      <button class="tc-btn-done" onclick="markRead('${item.id}')">
+        ${done ? '✓ Done' : 'Mark done'}
+      </button>
+    </div>`;
+  }).join('');
+
+  // stats
+  const totalDone = ALL_ITEMS.filter(i => readState[i.id]).length;
+  const weekDone = ALL_ITEMS.filter(i => readState[i.id] && i.week === w).length;
+  document.getElementById('s-streak').textContent = getStreak();
+  document.getElementById('s-done').textContent = totalDone;
+  document.getElementById('s-week').textContent = weekDone;
+  document.getElementById('s-pct').textContent = Math.round(totalDone/ALL_ITEMS.length*100) + '%';
+
+  // upcoming
+  const upcoming = getUpcoming();
+  document.getElementById('upcoming-list').innerHTML = upcoming.length
+    ? upcoming.map(i => itemHtml(i, true)).join('')
+    : `<div style="font-size:13px;color:var(--ink3);padding:16px">You're all caught up for now. Check the full curriculum.</div>`;
+
+  // sidebar progress
+  document.getElementById('overall-done').textContent = totalDone;
+  document.getElementById('overall-total').textContent = ALL_ITEMS.length;
+  document.getElementById('overall-bar').style.width = (totalDone/ALL_ITEMS.length*100) + '%';
+}
+
+function renderCurriculum() {
+  const w = getCurrentWeek();
+  const total = ALL_ITEMS.length;
+  const done = ALL_ITEMS.filter(i=>readState[i.id]).length;
+  document.getElementById('curr-progress').textContent = `${done} of ${total} items read`;
+
+  document.getElementById('curriculum-container').innerHTML = CURRICULUM.map(week => {
+    const weekDone = week.items.filter(i=>readState[i.id]).length;
+    const isCurrent = week.week === w;
+    return `<div class="week-block">
+      <div class="week-head" onclick="toggleWeek(${week.week})">
+        <div class="week-num">Week ${week.week}</div>
+        <div class="week-theme">${week.theme}${isCurrent?` <span style="font-size:10px;background:#c8441a;color:white;padding:1px 7px;border-radius:20px;margin-left:6px;font-weight:500">Current</span>`:''}</div>
+        <div class="${weekDone===week.items.length&&weekDone>0?'week-done-count':'week-count'}">${weekDone}/${week.items.length}</div>
+      </div>
+      <div class="week-items${isCurrent?' open':''}" id="week-items-${week.week}">
+        ${week.items.map(i=>itemHtml(i,true)).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderQuick() {
+  const items = ALL_ITEMS.filter(i => {
+    const mins = parseInt(i.time);
+    return mins <= 15;
+  });
+  document.getElementById('quick-list').innerHTML = items.map(i=>itemHtml(i,true)).join('');
+}
+
+function renderDeep() {
+  const items = ALL_ITEMS.filter(i => {
+    const mins = parseInt(i.time);
+    return mins >= 25;
+  });
+  document.getElementById('deep-list').innerHTML = items.map(i=>itemHtml(i,true)).join('');
+}
+
+function toggleWeek(w) {
+  const el = document.getElementById('week-items-'+w);
+  el.classList.toggle('open');
+}
+
+function showTab(id) {
+  document.querySelectorAll('.tab, .nav-item').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+  event.target.classList.add('on');
+  if(id==='curriculum') renderCurriculum();
+  if(id==='quick') renderQuick();
+  if(id==='deep') renderDeep();
+}
+
+function filterTag(tag) {
+  document.querySelectorAll('.nav-item').forEach(t=>t.classList.remove('on'));
+  event.target.classList.add('on');
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.getElementById('sec-curriculum').classList.add('on');
+
+  const filtered = ALL_ITEMS.filter(i=>i.tags.includes(tag));
+  document.getElementById('curr-progress').textContent = `${filtered.filter(i=>readState[i.id]).length} of ${filtered.length} read`;
+  document.getElementById('curriculum-container').innerHTML = filtered.map(i=>itemHtml(i,true)).join('');
+}
+
+function renderAll() {
+  renderToday();
+  if(document.getElementById('sec-curriculum').classList.contains('on')) renderCurriculum();
+  if(document.getElementById('sec-quick').classList.contains('on')) renderQuick();
+  if(document.getElementById('sec-deep').classList.contains('on')) renderDeep();
+}
+
+load(); renderAll();
+</script>
+</body>
+</html>
